@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0406" />
+  <title>Cuccer ❤️</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff3b5c%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2746%27 fill=%27%23fff%27%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.mjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <!-- 1) KÓD -->
+  <section class="screen lock" id="lock">
+    <form class="lock__card" id="lockForm" autocomplete="off" novalidate>
+      <span class="eyebrow"><span class="dot"></span>Privát oldal · csak neked</span>
+      <h1 class="lock__title">Kód<em>:</em></h1>
+      <p class="lock__sub">Válaszd ki a napot, ami mindkettőnknek a legfontosabb.</p>
+
+      <div class="picker">
+        <div class="picker__col">
+          <span class="picker__label">ÉV</span>
+          <div class="wheel" id="wheelYear" tabindex="0" role="spinbutton" aria-label="Év"><div class="wheel__track"></div></div>
+        </div>
+        <div class="picker__col">
+          <span class="picker__label">HÓNAP</span>
+          <div class="wheel" id="wheelMonth" tabindex="0" role="spinbutton" aria-label="Hónap"><div class="wheel__track"></div></div>
+        </div>
+        <div class="picker__col">
+          <span class="picker__label">NAP</span>
+          <div class="wheel" id="wheelDay" tabindex="0" role="spinbutton" aria-label="Nap"><div class="wheel__track"></div></div>
+        </div>
+      </div>
+      <p class="picker__hint">Görgesd, húzd vagy kattints az értékekre</p>
+
+      <button class="btn" type="submit">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.7 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+        Feloldás
+      </button>
+      <p class="lock__msg" id="lockMsg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- 2) ÜDVÖZLÉS -->
+  <section class="screen welcome" id="welcome" hidden>
+    <h2 class="welcome__text" aria-label="Üdvözöllek az oldalon, Szerelmem">
+      <span class="line line--small" data-split>Üdvözöllek az oldalon</span>
+      <span class="line line--big" data-split>Szerelmem</span>
+    </h2>
+  </section>
+
+  <!-- 3) FŐOLDAL -->
+  <main class="main" id="main" hidden>
+    <section class="hero" id="hero">
+    <header class="topbar">
+      <span class="brand reveal">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.7 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+        Cucu
+      </span>
+      <span class="topbar__date reveal">2022 · 06 · 30</span>
+    </header>
+
+    <div class="hero__inner">
+      <span class="eyebrow reveal"><span class="dot"></span>2022. június 30. óta</span>
+      <h1 class="hero__title reveal">Köszönöm, hogy<br><em>vagy</em> nekem.</h1>
+      <p class="hero__lead reveal">Nem nagy dolog, de neked csináltam! Nagyon boldog karácsonyt kívánok neked, Szerelmem, és nagyon szeretlek!</p>
+
+      <div class="counter reveal" aria-live="off">
+        <p class="counter__label">Együtt vagyunk már</p>
+        <div class="counter__grid">
+          <div class="counter__cell"><span class="counter__num" id="cDays">0</span><span class="counter__unit">nap</span></div>
+          <div class="counter__cell"><span class="counter__num" id="cHours">00</span><span class="counter__unit">óra</span></div>
+          <div class="counter__cell"><span class="counter__num" id="cMins">00</span><span class="counter__unit">perc</span></div>
+          <div class="counter__cell"><span class="counter__num" id="cSecs">00</span><span class="counter__unit">mp</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue reveal" aria-hidden="true"><span>Görgess lefelé</span><i></i></div>
+    </section>
+
+    <!-- 4) KARÁCSONYAINK -->
+    <section class="xmas-intro" id="xmasIntro">
+      <span class="eyebrow"><span class="dot dot--gold"></span>Karácsonyaink</span>
+      <p class="xmas-intro__text" data-words>Öt december telt el úgy, hogy a barátnőmnek hívhatlak! Hihetetlenül szerencsésnek érzem magam, és alig várom, hogy közösen töltsük ezeket az estéket!</p>
+    </section>
+
+    <section class="gallery" id="gallery" aria-label="Karácsonyi képek">
+      <div class="gallery__stage">
+        <div class="gallery__text"><h2 class="sr-only">Karácsonyaink képekben</h2>
+          <span class="gallery__kicker">Karácsony</span>
+          <div class="gallery__years" aria-hidden="true">
+            <div class="gallery__yearsTrack"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+          </div>
+          <div class="gallery__captions">
+            <div class="gallery__caption"><h3>Az első</h3><p>Az első közös karácsonyunk. Már akkor tudtam, hogy te vagy az igazi!</p></div>
+            <div class="gallery__caption"><h3>A második</h3><p>Az érzés nem változott: te vagy az igazi, és minden egyes pillanat öröm veled.</p></div>
+            <div class="gallery__caption"><h3>A harmadik</h3><p>Az érzés csak erősödött. Számomra nemcsak barátnő vagy, hanem a legjobb barátom és a másik felem.</p></div>
+            <div class="gallery__caption"><h3>A negyedik</h3><p>Minden egyes évben azt hiszem, hogy ennél jobban nem tudlak szeretni, de egyszerűen minden egyes nappal egyre jobban és jobban szerelmes vagyok beléd.</p></div>
+            <div class="gallery__caption"><h3>Az ötödik</h3><p>Ez az ötödik karácsonyunk, és egy szempontból remélem, hogy az utolsó: az utolsó olyan, amikor külön töltjük! Nagyon szeretlek, Szerelmem!</p></div>
+          </div>
+          <div class="gallery__progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="gallery__stack">
+          <!-- A képeket az images mappába tedd, ezekkel a nevekkel -->
+          <figure class="polaroid">
+            <div class="polaroid__img"><img src="images/karacsony-2022.webp" alt="Karácsony 2022" onerror="this.parentNode.classList.add('is-empty')" /><span class="polaroid__ph">❄<b>images/karacsony-2022.webp</b></span><span class="polaroid__shade"></span></div>
+            <figcaption>Karácsony 2022</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <div class="polaroid__img"><img style="object-position: 30% 50%" src="images/karacsony-2023.webp" alt="Karácsony 2023" onerror="this.parentNode.classList.add('is-empty')" /><span class="polaroid__ph">❄<b>images/karacsony-2023.webp</b></span><span class="polaroid__shade"></span></div>
+            <figcaption>Karácsony 2023</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <div class="polaroid__img"><img src="images/karacsony-2024.webp" alt="Karácsony 2024" onerror="this.parentNode.classList.add('is-empty')" /><span class="polaroid__ph">❄<b>images/karacsony-2024.webp</b></span><span class="polaroid__shade"></span></div>
+            <figcaption>Karácsony 2024</figcaption>
+          </figure>
+          <figure class="polaroid">
+            <div class="polaroid__img"><img src="images/karacsony-2025.webp" alt="Karácsony 2025" onerror="this.parentNode.classList.add('is-empty')" /><span class="polaroid__ph">❄<b>images/karacsony-2025.webp</b></span><span class="polaroid__shade"></span></div>
+            <figcaption>Karácsony 2025</figcaption>
+          </figure>          <figure class="polaroid">
+            <div class="polaroid__img"><img style="object-position: 50% 15%" src="images/karacsony-2026.webp" alt="Karácsony 2026" onerror="this.parentNode.classList.add('is-empty')" /><span class="polaroid__ph">❄<b>images/karacsony-2026.webp</b></span><span class="polaroid__shade"></span></div>
+            <figcaption>Karácsony 2026</figcaption>
+          </figure>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="outro" id="outro">
+      <span class="eyebrow"><span class="dot"></span>2026 karácsonya</span>
+      <h2 class="outro__title">Boldog karácsonyt,<br><em>Szerelmem, Egyetlenem, Cuccerem.</em></h2>
+      <p class="outro__lead">Eddig minden szentestét külön töltöttünk, de minden évben te voltál a legfontosabb számomra!</p>
+      <p class="outro__wish">Remélem, hogy jövőre már a saját lakásunkban, együtt tölthetjük az ünnepeket!</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger.js";
+    import Lenis from "lenis";
+
+    gsap.ticker.lagSmoothing(0); // az átmenet valós időben fusson akkor is, ha akad a gép
+    const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SECRET = { y: 2022, m: 5, d: 30 }; // hónap 0-tól: 5 = június
+    const START = new Date(2022, 5, 30, 0, 0, 0);
+
+    /* =========================================================
+       3D VILÁG
+       ========================================================= */
+    const state = {
+      spread: 0.75,     // mini szívek pályasugarának szorzója
+      beatAmp: 0.6,     // szívdobbanás erőssége
+      bpm: 62,
+      spin: 0.35,       // alap forgás sebessége
+      particleOpacity: 0.55,
+      camZ: 9.5,
+      snow: 0,         // hóesés láthatósága (0-1)
+    };
+
+    function heartShape() {
+      const s = new THREE.Shape();
+      s.moveTo(5, 5);
+      s.bezierCurveTo(5, 5, 4, 0, 0, 0);
+      s.bezierCurveTo(-6, 0, -6, 7, -6, 7);
+      s.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+      s.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
+      s.bezierCurveTo(16, 7, 16, 0, 10, 0);
+      s.bezierCurveTo(7, 0, 5, 5, 5, 5);
+      return s;
+    }
+    function heartGeometry({ depth, bevel, curve, bevelSeg, scale }) {
+      const g = new THREE.ExtrudeGeometry(heartShape(), {
+        depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8,
+        bevelSegments: bevelSeg, curveSegments: curve,
+      });
+      g.center();
+      g.rotateZ(Math.PI);
+      g.scale(scale, scale, scale);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    function createWorld() {
+      const canvas = document.getElementById("scene");
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      } catch (e) {
+        document.body.classList.add("no-webgl");
+        return null;
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0406);
+      scene.fog = new THREE.FogExp2(0x0b0406, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(0, 0, state.camZ);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.4;
+
+      // Fények
+      const key = new THREE.DirectionalLight(0xffe6dc, 2.4);
+      key.position.set(3, 4, 5);
+      const rim = new THREE.PointLight(0xff2d55, 40, 20);
+      rim.position.set(-3.5, 1.5, -2.5);
+      const gold = new THREE.PointLight(0xf3c98b, 18, 20);
+      gold.position.set(3.5, -2, 3);
+      scene.add(key, rim, gold, new THREE.AmbientLight(0xff9aae, 0.15));
+
+      // --- Fő szív ---
+      const heartGroup = new THREE.Group();
+      const heartMat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#3a0a16"),
+        roughness: 0.16, metalness: 0.08,
+        clearcoat: 1, clearcoatRoughness: 0.06,
+        sheen: 0.45, sheenColor: new THREE.Color("#ff8fa3"), sheenRoughness: 0.35,
+        iridescence: 0.35, iridescenceIOR: 1.4,
+        emissive: new THREE.Color("#ff2d55"), emissiveIntensity: 0.04,
+      });
+      const heart = new THREE.Mesh(
+        heartGeometry({ depth: 3.2, bevel: 2.6, curve: 72, bevelSeg: 18, scale: 0.115 }),
+        heartMat
+      );
+      heartGroup.add(heart);
+      const rig = new THREE.Group(); // görgetés ezt mozgatja
+      rig.add(heartGroup);
+      scene.add(rig);
+
+      // --- Keringő mini szívek ---
+      const MINI = 64;
+      const miniMat = new THREE.MeshStandardMaterial({
+        color: 0xff4d6d, roughness: 0.3, metalness: 0.2,
+        emissive: 0xff2d55, emissiveIntensity: 0.5,
+      });
+      const mini = new THREE.InstancedMesh(
+        heartGeometry({ depth: 2, bevel: 1.6, curve: 18, bevelSeg: 4, scale: 0.0085 }),
+        miniMat, MINI
+      );
+      const miniData = Array.from({ length: MINI }, (_, i) => ({
+        r: 2.3 + Math.random() * 3.4,
+        a: Math.random() * Math.PI * 2,
+        speed: (0.08 + Math.random() * 0.22) * (Math.random() < 0.5 ? -1 : 1),
+        y: (Math.random() - 0.5) * 3.6,
+        tilt: (Math.random() - 0.5) * 0.9,
+        s: 0.5 + Math.random() * 1.0,
+        spin: Math.random() * Math.PI * 2,
+        spinSpeed: 0.4 + Math.random() * 1.2,
+      }));
+      rig.add(mini);
+      const dummy = new THREE.Object3D();
+
+      // --- Csillagpor részecskék ---
+      const COUNT = innerWidth < 700 ? 900 : 1600;
+      const pos = new Float32Array(COUNT * 3);
+      const col = new Float32Array(COUNT * 3);
+      const scl = new Float32Array(COUNT);
+      const palette = [new THREE.Color("#ff3b5c"), new THREE.Color("#ff8fa3"), new THREE.Color("#f3c98b"), new THREE.Color("#ffffff")];
+      for (let i = 0; i < COUNT; i++) {
+        const r = 3 + Math.pow(Math.random(), 0.7) * 13;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th) * 0.7, r * Math.cos(ph) - 2], i * 3);
+        const c = palette[Math.random() < 0.15 ? 3 : Math.floor(Math.random() * 3)];
+        col.set([c.r, c.g, c.b], i * 3);
+        scl[i] = 0.4 + Math.random() * 1.4;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      pGeo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+      pGeo.setAttribute("aScale", new THREE.BufferAttribute(scl, 1));
+      const pMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uSize: { value: 70 }, uOpacity: { value: state.particleOpacity }, uBurst: { value: 0 } },
+        vertexShader: /* glsl */`
+          attribute vec3 aColor; attribute float aScale;
+          uniform float uTime, uPR, uSize, uBurst;
+          varying vec3 vColor; varying float vTw;
+          void main() {
+            vec3 p = position;
+            p += normalize(position) * uBurst * (1.5 + aScale);
+            p.y += sin(uTime * 0.25 + position.x * 0.45) * 0.35;
+            p.x += cos(uTime * 0.18 + position.z * 0.35) * 0.35;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = uSize * aScale * uPR / -mv.z;
+            vColor = aColor;
+            vTw = 0.55 + 0.45 * sin(uTime * 1.6 + aScale * 23.0);
+          }`,
+        fragmentShader: /* glsl */`
+          uniform float uOpacity;
+          varying vec3 vColor; varying float vTw;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float a = smoothstep(0.5, 0.0, d);
+            a *= a;
+            gl_FragColor = vec4(vColor, a * vTw * uOpacity);
+          }`,
+      });
+      const points = new THREE.Points(pGeo, pMat);
+      scene.add(points);
+
+      // --- Hóesés (görgetésre jelenik meg) ---
+      const SNOW = innerWidth < 700 ? 500 : 1000;
+      const sPos = new Float32Array(SNOW * 3);
+      const sSpd = new Float32Array(SNOW);
+      const sScl = new Float32Array(SNOW);
+      for (let i = 0; i < SNOW; i++) {
+        sPos.set([(Math.random() - 0.5) * 26, (Math.random() - 0.5) * 16, -9 + Math.random() * 13], i * 3);
+        sSpd[i] = 0.35 + Math.random() * 0.8;
+        sScl[i] = 0.5 + Math.random() * 1.3;
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+      sGeo.setAttribute("aSpeed", new THREE.BufferAttribute(sSpd, 1));
+      sGeo.setAttribute("aScale", new THREE.BufferAttribute(sScl, 1));
+      const sMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uSnow: { value: 0 } },
+        vertexShader: /* glsl */`
+          attribute float aSpeed, aScale;
+          uniform float uTime, uPR;
+          varying float vA;
+          void main() {
+            vec3 p = position;
+            p.y = mod(position.y - uTime * aSpeed + 8.0, 16.0) - 8.0;
+            p.x += sin(uTime * 0.6 * aSpeed + position.y) * 0.35;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = 55.0 * aScale * uPR / -mv.z;
+            vA = smoothstep(8.0, 6.5, abs(p.y));
+          }`,
+        fragmentShader: /* glsl */`
+          uniform float uSnow;
+          varying float vA;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float a = smoothstep(0.5, 0.1, d);
+            gl_FragColor = vec4(vec3(1.0, 0.96, 0.94), a * vA * uSnow * 0.85);
+          }`,
+      });
+      scene.add(new THREE.Points(sGeo, sMat));
+
+      // --- Utófeldolgozás: bloom ---
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.75, 0.8);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+
+      // --- Egér parallax ---
+      const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+      addEventListener("pointermove", (e) => {
+        mouse.x = (e.clientX / innerWidth) * 2 - 1;
+        mouse.y = (e.clientY / innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      // --- Elrendezés (főoldalon a szív oldalra / felülre kerül) ---
+      let layoutMode = "center";
+      function layoutTarget() {
+        if (layoutMode === "center") return { x: 0, y: 0, s: 1 };
+        const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * state.camZ;
+        const vw = vh * camera.aspect;
+        if (innerWidth > 820) return { x: vw * 0.3, y: 0, s: Math.min(1.15, vw / 9.5) };
+        return { x: 0, y: vh * 0.27, s: Math.min(0.8, vw / 4.4) };
+      }
+      function applyLayout() {
+        const t = layoutTarget();
+        heartGroup.position.x = t.x; heartGroup.position.y = t.y;
+        heartGroup.scale.setScalar(t.s);
+      }
+
+      addEventListener("resize", () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+        composer.setSize(innerWidth, innerHeight);
+        if (layoutMode !== "center") applyLayout();
+      });
+
+      // --- Animációs hurok ---
+      const timer = new THREE.Timer();
+      timer.connect(document);
+      let spinAngle = 0;
+      const pulse = (x, c) => Math.exp(-((x - c) ** 2) / 0.0022);
+
+      renderer.setAnimationLoop(() => {
+        timer.update();
+        const dt = Math.min(timer.getDelta(), 0.05);
+        const t = timer.getElapsed();
+
+        mouse.sx += (mouse.x - mouse.sx) * 0.05;
+        mouse.sy += (mouse.y - mouse.sy) * 0.05;
+
+        // szív: forgás + dobbanás + lebegés
+        spinAngle += dt * (REDUCED ? 0.08 : state.spin);
+        heart.rotation.y = spinAngle + mouse.sx * 0.5;
+        heart.rotation.x = mouse.sy * 0.3 + Math.sin(t * 0.6) * 0.08;
+        const bt = (t * state.bpm / 60) % 1;
+        const beat = pulse(bt, 0.08) + 0.55 * pulse(bt, 0.26);
+        heart.scale.setScalar(1 + 0.055 * beat * state.beatAmp);
+        heart.position.y = Math.sin(t * 0.9) * 0.08;
+
+        // mini szívek
+        for (let i = 0; i < MINI; i++) {
+          const m = miniData[i];
+          m.a += m.speed * dt;
+          m.spin += m.spinSpeed * dt;
+          const r = m.r * state.spread;
+          dummy.position.set(
+            heartGroup.position.x + Math.cos(m.a) * r,
+            heartGroup.position.y + m.y * state.spread * 0.8 + Math.sin(m.a * 2 + i) * 0.15 + Math.sin(m.a) * r * m.tilt,
+            Math.sin(m.a) * r * 0.55 - 1.2
+          );
+          dummy.rotation.set(Math.sin(m.spin) * 0.4, m.spin, Math.cos(m.spin * 0.7) * 0.3);
+          dummy.scale.setScalar(m.s * (1 + 0.15 * beat * state.beatAmp));
+          dummy.updateMatrix();
+          mini.setMatrixAt(i, dummy.matrix);
+        }
+        mini.instanceMatrix.needsUpdate = true;
+
+        points.rotation.y = t * 0.015;
+        pMat.uniforms.uTime.value = t;
+        pMat.uniforms.uOpacity.value = state.particleOpacity;
+        sMat.uniforms.uTime.value = t;
+        sMat.uniforms.uSnow.value = state.snow;
+
+        camera.position.x = mouse.sx * 0.35;
+        camera.position.y = -mouse.sy * 0.25;
+        camera.position.z = state.camZ;
+        camera.lookAt((rig.position.x + heartGroup.position.x) * 0.35, (rig.position.y + heartGroup.position.y) * 0.35, 0);
+
+        composer.render();
+      });
+
+      return {
+        rig, heartGroup, state, bloom,
+        /** feloldás: szív kigyullad, robbanás, mini szívek kirepülnek */
+        unlock(tl, at) {
+          const rose = new THREE.Color("#f0183f");
+          tl.to(heartMat.color, { r: rose.r, g: rose.g, b: rose.b, duration: 1.4, ease: "power2.out" }, at)
+            .to(heartMat, { emissiveIntensity: 0.32, duration: 1.4, ease: "power2.out" }, at)
+            .to(bloom, { strength: 1.05, radius: 0.85, duration: 0.9, ease: "power2.out" }, at)
+            .to(bloom, { strength: 0.62, duration: 2.2, ease: "power2.inOut" }, at + 1.0)
+            .to(state, { spread: 2.6, duration: 1.1, ease: "expo.out" }, at)
+            .to(state, { spread: 1, duration: 2.4, ease: "power3.inOut" }, at + 1.1)
+            .to(pMat.uniforms.uBurst, { value: 1, duration: 0.9, ease: "expo.out" }, at)
+            .to(pMat.uniforms.uBurst, { value: 0, duration: 2.6, ease: "power2.inOut" }, at + 0.9)
+            .to(state, { particleOpacity: 1, beatAmp: 1.6, bpm: 96, spin: 2.6, duration: 0.6, ease: "power2.out" }, at)
+            .to(state, { spin: 0.35, bpm: 68, beatAmp: 1, duration: 2.6, ease: "power2.inOut" }, at + 0.8)
+            .fromTo(heartGroup.scale, { x: 1, y: 1, z: 1 }, { x: 1.28, y: 1.28, z: 1.28, duration: 0.45, ease: "back.out(3)" }, at)
+            .to(heartGroup.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: "power3.out" }, at + 0.45)
+            .to(state, { camZ: 7.8, duration: 1.6, ease: "power3.out" }, at)
+            .to(state, { camZ: 9.5, duration: 2.4, ease: "power2.inOut" }, at + 2.2);
+        },
+        /** főoldal: szív a helyére úszik */
+        toMain(tl, at) {
+          layoutMode = "main";
+          const t = layoutTarget();
+          tl.to(heartGroup.position, { x: t.x, y: t.y, duration: 1.8, ease: "expo.inOut" }, at)
+            .to(heartGroup.scale, { x: t.s, y: t.s, z: t.s, duration: 1.8, ease: "expo.inOut" }, at)
+            .to(state, { particleOpacity: 0.75, spread: 0.6 * t.s, duration: 1.8, ease: "expo.inOut" }, at);
+        },
+      };
+    }
+
+    const world = createWorld() ?? { unlock() {}, toMain() {}, rig: null };
+
+    /* =========================================================
+       DÁTUMVÁLASZTÓ (görgethető kerekek)
+       ========================================================= */
+    class Wheel {
+      constructor(el, items, index, onChange) {
+        this.el = el;
+        this.track = el.querySelector(".wheel__track");
+        this.onChange = onChange;
+        this.h = 52;
+        this.setItems(items, index);
+        this.bind();
+      }
+      setItems(items, index) {
+        this.items = items;
+        this.track.innerHTML = items.map((t, i) => `<div class="wheel__item" data-i="${i}">${t}</div>`).join("");
+        this.nodes = [...this.track.children];
+        this.set(Math.min(index, items.length - 1), false);
+      }
+      set(i, notify = true) {
+        i = Math.max(0, Math.min(this.items.length - 1, i));
+        const changed = i !== this.index;
+        this.index = i;
+        this.track.style.transform = `translateY(${(1 - i) * this.h}px)`;
+        this.nodes.forEach((n, k) => n.classList.toggle("is-active", k === i));
+        this.el.setAttribute("aria-valuetext", this.items[i]);
+        this.el.setAttribute("aria-valuenow", String(i));
+        if (changed && notify) this.onChange?.(i);
+      }
+      step(d) { this.set(this.index + d); }
+      bind() {
+        let acc = 0;
+        this.el.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          acc += e.deltaY;
+          while (Math.abs(acc) >= 40) { this.step(Math.sign(acc)); acc -= 40 * Math.sign(acc); }
+        }, { passive: false });
+
+        this.el.addEventListener("keydown", (e) => {
+          const map = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 };
+          if (e.key in map) { e.preventDefault(); this.step(map[e.key]); }
+          if (e.key === "Home") { e.preventDefault(); this.set(0); }
+          if (e.key === "End") { e.preventDefault(); this.set(this.items.length - 1); }
+        });
+
+        let startY = 0, startIdx = 0, moved = false, dragging = false;
+        this.el.addEventListener("pointerdown", (e) => {
+          dragging = true; moved = false; startY = e.clientY; startIdx = this.index;
+          this.el.setPointerCapture(e.pointerId);
+          this.track.classList.add("is-dragging");
+        });
+        this.el.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > 4) moved = true;
+          const max = (this.items.length - 1) * this.h;
+          let y = (1 - startIdx) * this.h + dy;
+          y = Math.min(this.h + 30, Math.max(this.h - max - 30, y)); // gumis szél
+          this.track.style.transform = `translateY(${y}px)`;
+        });
+        const end = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          this.track.classList.remove("is-dragging");
+          if (moved) {
+            this.set(Math.round(startIdx - (e.clientY - startY) / this.h));
+          } else {
+            const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".wheel__item");
+            if (hit && this.el.contains(hit)) this.set(+hit.dataset.i);
+            else this.set(this.index, false);
+          }
+        };
+        this.el.addEventListener("pointerup", end);
+        this.el.addEventListener("pointercancel", end);
+      }
+    }
+
+    const MONTHS = ["Január", "Február", "Március", "Április", "Május", "Június", "Július", "Augusztus", "Szeptember", "Október", "November", "December"];
+    const YEARS = Array.from({ length: 31 }, (_, i) => 2000 + i);
+    const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+    const dayItems = (n) => Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, "0"));
+
+    const today = new Date();
+    const wYear = new Wheel(document.getElementById("wheelYear"), YEARS, YEARS.indexOf(today.getFullYear()) >= 0 ? YEARS.indexOf(today.getFullYear()) : YEARS.length - 1, syncDays);
+    const wMonth = new Wheel(document.getElementById("wheelMonth"), MONTHS, today.getMonth(), syncDays);
+    const wDay = new Wheel(document.getElementById("wheelDay"), dayItems(daysIn(today.getFullYear(), today.getMonth())), today.getDate() - 1);
+    function syncDays() {
+      const n = daysIn(YEARS[wYear.index], wMonth.index);
+      if (n !== wDay.items.length) wDay.setItems(dayItems(n), wDay.index);
+    }
+    [wYear, wMonth, wDay].forEach((w) => w.el.addEventListener("pointerdown", () => (msg.textContent = "")));
+
+    /* =========================================================
+       SZÖVEG FELBONTÁS BETŰKRE
+       ========================================================= */
+    document.querySelectorAll("[data-split]").forEach((el) => {
+      const words = el.textContent.trim().split(/\s+/);
+      el.innerHTML = words
+        .map((w) => `<span class="word">${[...w].map((c) => `<span class="char">${c}</span>`).join("")}</span>`)
+        .join(" ");
+    });
+
+    /* =========================================================
+       FOLYAMAT
+       ========================================================= */
+    const form = document.getElementById("lockForm");
+    const msg = document.getElementById("lockMsg");
+    const lock = document.getElementById("lock");
+    const welcome = document.getElementById("welcome");
+    const main = document.getElementById("main");
+    const wheels = [wYear, wMonth, wDay];
+    const WRONG = ["Hmm, nem ez a nap… próbáld újra!", "Majdnem! Gondolj a legszebb napunkra.", "Nem ez az. Egy kis segítség: nyár volt ☀"];
+    let tries = 0, busy = false;
+
+    gsap.from(".lock__card", { y: 40, opacity: 0, scale: 0.96, filter: "blur(10px)", duration: 1.4, ease: "expo.out", delay: 0.2 });
+    gsap.from(".lock__card > *", { y: 16, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.06, delay: 0.45 });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const ok = YEARS[wYear.index] === SECRET.y && wMonth.index === SECRET.m && wDay.index + 1 === SECRET.d;
+      ok ? success() : fail();
+    });
+
+    function fail() {
+      msg.textContent = WRONG[Math.min(tries++, WRONG.length - 1)];
+      wheels.forEach((w) => w.el.classList.add("is-error"));
+      setTimeout(() => wheels.forEach((w) => w.el.classList.remove("is-error")), 900);
+      try { navigator.userActivation?.hasBeenActive && navigator.vibrate?.(90); } catch {}
+      gsap.fromTo(".lock__card", { x: 0 }, {
+        keyframes: { x: [0, -14, 12, -8, 6, -3, 0] }, duration: 0.6, ease: "power2.out",
+      });
+    }
+
+    function success() {
+      busy = true;
+      msg.textContent = "";
+      wheels.forEach((w) => w.el.classList.add("is-ok"));
+
+      const tl = gsap.timeline();
+      if (REDUCED) tl.timeScale(2.2);
+
+      tl.to(".lock__card .btn", { scale: 0.96, duration: 0.15, ease: "power2.out" })
+        .to(".lock__card", { scale: 0.9, y: -10, opacity: 0, filter: "blur(16px)", duration: 0.85, ease: "power3.in" }, 0.35)
+        .set(lock, { display: "none" });
+
+      world.unlock(tl, 0.95);
+      tl.fromTo(".flash", { opacity: 0, scale: 0.6 }, { opacity: 0.85, scale: 1.2, duration: 0.35, ease: "power2.out" }, 0.95)
+        .to(".flash", { opacity: 0, scale: 1.6, duration: 1.6, ease: "power2.out" }, 1.3);
+
+      // Üdvözlő szöveg
+      const small = welcome.querySelectorAll(".line--small .char");
+      const big = welcome.querySelectorAll(".line--big .char");
+      tl.call(() => (welcome.hidden = false), null, 1.5)
+        .fromTo(small, { opacity: 0, y: 18, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "expo.out", stagger: 0.03 }, 1.6)
+        .fromTo(big, { opacity: 0, y: 70, rotateX: -80, scale: 0.8, filter: "blur(14px)", transformOrigin: "50% 100%" },
+          { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)", duration: 1.4, ease: "expo.out", stagger: 0.07 }, 2.1)
+        // tartás, majd eltűnés
+        .to(small, { opacity: 0, y: -14, filter: "blur(8px)", duration: 0.7, ease: "power2.in", stagger: 0.015 }, 5.6)
+        .to(big, { opacity: 0, y: -40, scale: 1.08, filter: "blur(18px)", duration: 0.9, ease: "power3.in", stagger: { each: 0.04, from: "center" } }, 5.7)
+        .call(() => (welcome.hidden = true), null, 6.8);
+
+      // Főoldal
+      world.toMain(tl, 6.4);
+      tl.call(() => (main.hidden = false), null, 7.0)
+        .add(startCounter, 7.0)
+        .add(initScroll, 7.0)
+        .fromTo("#hero .reveal", { opacity: 0, y: 34, filter: "blur(10px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.3, ease: "expo.out", stagger: 0.1 }, 7.1)
+        .fromTo(".counter__cell", { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 7.6);
+    }
+
+    /* =========================================================
+       SZÁMLÁLÓ
+       ========================================================= */
+    /* =========================================================
+       GÖRGETÉS (Lenis + ScrollTrigger)
+       ========================================================= */
+    function initScroll() {
+      gsap.registerPlugin(ScrollTrigger);
+      history.scrollRestoration = "manual";
+      scrollTo(0, 0);
+      document.documentElement.classList.add("is-open");
+
+      if (!REDUCED) {
+        const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+      }
+
+      // hero kiúszik
+      gsap.to(".hero__inner", {
+        y: -140, opacity: 0, ease: "none",
+        scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom 25%", scrub: true },
+      });
+      gsap.to(".scroll-cue", {
+        opacity: 0, ease: "none",
+        scrollTrigger: { trigger: "#hero", start: "top top", end: "15% top", scrub: true },
+      });
+
+      // intro: szavak sorban kivilágosodnak
+      const words = document.querySelectorAll("[data-words] .w");
+      gsap.to(words, {
+        opacity: 1, ease: "none", stagger: 0.1,
+        scrollTrigger: { trigger: "#xmasIntro", start: "top 75%", end: "bottom 55%", scrub: true },
+      });
+      gsap.from("#xmasIntro .eyebrow", {
+        opacity: 0, y: 20, duration: 1, ease: "expo.out",
+        scrollTrigger: { trigger: "#xmasIntro", start: "top 75%", toggleActions: "play none none reverse" },
+      });
+
+      // 3D: a szív hátrébb úszik, elkezd esni a hó
+      if (world.rig) {
+        const hg = world.heartGroup;
+        const wide = () => innerWidth > 820;
+        // A három állomás explicit kezdő- és végértékkel, hogy egymásba láncolódjanak
+        const HOME = { x: 0, y: 0, z: 0 };
+        const INTRO = { x: () => (wide() ? hg.position.x * 0.7 : 0), y: () => -hg.position.y - (wide() ? 1.9 : 4.4), z: -6 };
+        const GALLERY = { x: 0, y: 0, z: -8 };
+        const OUTRO = { x: () => -hg.position.x * 0.62, y: () => -hg.position.y * 0.62 + (wide() ? 3.2 : 3.7), z: -0.5 };
+
+        gsap.timeline({
+          scrollTrigger: { trigger: "#xmasIntro", start: "top bottom", end: "bottom top", scrub: 1.2, invalidateOnRefresh: true },
+        })
+          .fromTo(world.rig.position, { ...HOME }, { ...INTRO, ease: "none", immediateRender: false }, 0)
+          .fromTo(world.state, { snow: 0 }, { snow: 1, ease: "none", immediateRender: false }, 0);
+
+        gsap.fromTo(world.rig.position, { ...INTRO }, {
+          ...GALLERY, ease: "none", immediateRender: false,
+          scrollTrigger: { trigger: "#gallery", start: "top top", end: () => "+=" + innerHeight * 4.5, scrub: 1.2, invalidateOnRefresh: true },
+        });
+
+        gsap.timeline({
+          scrollTrigger: { trigger: "#outro", start: "top bottom", end: "center center", scrub: 1.2, invalidateOnRefresh: true },
+        })
+          .fromTo(world.rig.position, { ...GALLERY }, { ...OUTRO, ease: "none", immediateRender: false }, 0)
+          .fromTo(world.rig.scale, { x: 1, y: 1, z: 1 }, { x: 0.62, y: 0.62, z: 0.62, ease: "none", immediateRender: false }, 0)
+          .fromTo(world.bloom, { strength: 0.62 }, { strength: 0.9, ease: "none", immediateRender: false }, 0);
+      }
+
+      // galéria: rögzített színpad, a polaroidok egymásra érkeznek
+      const cards = gsap.utils.toArray(".polaroid");
+      const caps = gsap.utils.toArray(".gallery__caption");
+      const bars = gsap.utils.toArray(".gallery__progress span");
+      const rots = [-5, 4, -3, 6, -2];
+      const drift = [0, 1, -1, 0.5, 0];
+      gsap.set(caps, { autoAlpha: 0, y: 30 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: "#gallery", start: "top top", end: () => "+=" + innerHeight * 4.5,
+          pin: true, scrub: 1, invalidateOnRefresh: true,
+        },
+      });
+      cards.forEach((card, i) => {
+        const at = i;
+        tl.fromTo(card,
+          { y: () => innerHeight * 1.1, x: () => drift[i] * 60, rotation: rots[i] + (i % 2 ? 22 : -22), scale: 1.08 },
+          { y: 0, x: () => drift[i] * 14, rotation: rots[i], scale: 1, duration: 0.85, ease: "power3.out" }, at)
+          .fromTo(card.querySelector("img"), { scale: 1.3 }, { scale: 1, duration: 1.2 }, at)
+          .to(caps[i], { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, at + 0.35)
+          .to(bars[i], { backgroundColor: "#ff3b5c", duration: 0.3 }, at + 0.3);
+        if (i > 0) {
+          tl.to(cards[i - 1], { scale: 0.93, duration: 0.85, ease: "power2.out" }, at)
+            .to(cards[i - 1].querySelector(".polaroid__shade"), { opacity: 0.5, duration: 0.85 }, at)
+            .to(caps[i - 1], { autoAlpha: 0, y: -30, duration: 0.35, ease: "power2.in" }, at)
+            .to(".gallery__yearsTrack", { yPercent: -20 * i, duration: 0.7, ease: "power3.inOut" }, at + 0.1);
+        }
+      });
+      tl.to({}, { duration: 0.5 }); // kis tartás a végén
+
+      // zárás
+      gsap.from("#outro > *", {
+        y: 60, opacity: 0, filter: "blur(10px)", duration: 1.3, ease: "expo.out", stagger: 0.14,
+        scrollTrigger: { trigger: "#outro", start: "top 60%", toggleActions: "play none none reverse" },
+      });
+
+      document.querySelectorAll(".polaroid img").forEach((img) => img.addEventListener("load", () => ScrollTrigger.refresh()));
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    }
+
+    // intro szöveg szavakra bontása
+    document.querySelectorAll("[data-words]").forEach((el) => {
+      el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
+    });
+
+    function startCounter() {
+      const $ = (id) => document.getElementById(id);
+      const el = { d: $("cDays"), h: $("cHours"), m: $("cMins"), s: $("cSecs") };
+      const pad = (n) => String(n).padStart(2, "0");
+      const tick = () => {
+        let s = Math.max(0, Math.floor((Date.now() - START.getTime()) / 1000));
+        const d = Math.floor(s / 86400); s -= d * 86400;
+        const h = Math.floor(s / 3600); s -= h * 3600;
+        const m = Math.floor(s / 60); s -= m * 60;
+        el.d.textContent = d.toLocaleString("hu-HU");
+        el.h.textContent = pad(h);
+        el.m.textContent = pad(m);
+        el.s.textContent = pad(s);
+      };
+      tick();
+      // a napok felpörgetése
+      const days = Math.floor((Date.now() - START.getTime()) / 86400000);
+      const o = { v: 0 };
+      gsap.to(o, { v: days, duration: 2.2, ease: "power3.out", onUpdate: () => (el.d.textContent = Math.round(o.v).toLocaleString("hu-HU")) });
+      setTimeout(() => { tick(); setInterval(tick, 1000); }, 2250);
+    }
+  </script>
+</body>
+</html>
